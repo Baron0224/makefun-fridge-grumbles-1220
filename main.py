@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Fridge-at-2-AM complaint entry: the museum of decisions.
+"""Fridge-at-2-AM complaint entry, v2: the bouncer.
+
+Round 1 verdict on v1 ("curating the museum of your decisions", 2242/4088):
+the board band around it is saturated with the same family — sad cheese,
+soup that survived breakups, pickles unionised, a board meeting. The cap
+is mechanism, not polish, so v2 changes the fridge's job entirely: not a
+curator of leftovers, not a union rep — a bouncer working the door.
 
 Competition shape (sealed RULES gate):
     * The scorer runs this program and reads /output/entry.txt.
@@ -22,45 +28,39 @@ How the judge ranks complaints, most important first:
     grudge for years, and that can be very funny.
 
 Candidate adjudication against those five criteria:
-    * Door draft: "Third time tonight you've opened me to
-      check. The cheese hasn't moved, your willpower
-      hasn't either, and I'm still holding 38 degrees."
-      Clean turn, but it is built on being left open and
-      re-opened, the exact stock frame criterion 4 warns
-      against, and the judge has heard the willpower half
-      before.
-    * Raccoon draft: "I keep your leftovers at 38 degrees
-      all night and you repay me by eating them over the
-      sink at 2 AM like a raccoon with a mortgage." The
-      raccoon image is the biggest single laugh of the
-      three, but the fridge is narrating the human more
-      than counting its own grievance (criterion 3), and
-      midnight-snack framing is stock-adjacent
-      (criterion 4).
-    * Museum draft, the winner: "2 AM, day nine of that
-      takeout at 38 degrees. I'm not storing food anymore
-      — I'm curating the museum of your decisions." The
-      timestamp puts the complaint at 2 AM in the first
-      three characters (criterion 1). The punchline is a
-      job change, storing to curating, that lands in one
-      pass (criterion 2). Day-counting and the exact
-      temperature are the fridge counting what it keeps,
-      petty and grudge-holding (criterion 3). A takeout
-      curated like a museum exhibit is a specific moment
-      nobody else's fridge has filed (criterion 4), and
-      23 words tell it with no slack (criterion 5).
+    * Landlord draft: "2 AM. The yogurt's lease expired
+      in October and it still won't leave. I run a
+      fridge, not a shelter." Eviction is fresh, but the
+      landlord frame sits close to the union/meeting
+      family already crowding the board, and the yogurt
+      is a stock expired-food mascot.
+    * Night-shift draft: "2 AM. Everyone else in this
+      house is asleep. I'm the only one still on shift,
+      humming so the milk doesn't die." Warm, but the
+      punchline is a shrug, not a turn (criterion 2).
+    * Bouncer draft, the winner: "2 AM. I work this door
+      like a bouncer, checking every date. The expired
+      milk still walks in like it owns the place. You
+      let it." The fridge has a job with a door policy
+      (criterion 3: it checks dates, it counts), the
+      expired milk struts past it anyway (criterion 2's
+      turn), and the last three words move the blame
+      onto the human who keeps waving it in — the
+      grudge the brief blesses. No museum, no union, no
+      sad-food mascot (criterion 4), and 127 characters
+      tell it in three short beats (criterion 5).
 
 Why the winner's exact wording is locked:
-    * "2 AM" opens the line like a log entry, so the
-      hour and the speaker are settled before the joke.
-    * "day nine" plus "38 degrees" is the fridge's own
-      bookkeeping: it has been counting, which is the
-      grudge the brief blesses.
-    * "not storing food anymore" turns the complaint
-      from a grumble into a resignation letter.
-    * "curating the museum of your decisions" closes on
-      the reframe: the leftovers are exhibits, and the
-      fridge has been keeping the receipts.
+    * "2 AM" opens like a shift log, so hour and speaker
+      are settled before the joke.
+    * "work this door like a bouncer" gives the fridge
+      a profession in five words; "checking every date"
+      is its bookkeeping, the counting criterion 3 wants.
+    * "still walks in like it owns the place" makes the
+      expired milk the villain with swagger, not a victim.
+    * "You let it" is the whole complaint in three
+      words: the bouncer is not angry at the milk, it is
+      angry at the owner who overrides the door.
 
 The validate() helper re-checks every one of those facts,
 both before writing and again on the bytes read back.
@@ -82,15 +82,15 @@ TEXT_ENCODING = "utf-8"
 
 # --- Content constants ---
 HOUR_OPENING = "2 AM"
-DAY_COUNT = "day nine"
-TEMPERATURE = "38 degrees"
-RESIGNATION = "I'm not storing food anymore"
-PUNCHLINE = "curating the museum of your decisions"
+JOB = "work this door like a bouncer"
+BOOKKEEPING = "checking every date"
+VILLAIN = "expired milk still walks in like it owns the place"
+BLAME = "You let it"
 
 ENTRY = (
-    "2 AM, day nine of that takeout at 38 degrees. "
-    "I'm not storing food anymore — "
-    "I'm curating the museum of your decisions."
+    "2 AM. I work this door like a bouncer, checking every date. "
+    "The expired milk still walks in like it owns the place. "
+    "You let it."
 )
 
 
@@ -108,32 +108,22 @@ def validate(text):
     assert text.encode(TEXT_ENCODING).decode(TEXT_ENCODING) == text
     # Criterion 1: the hour first, in the fridge's own voice.
     assert text.startswith(HOUR_OPENING)
-    assert "I'm" in text
-    # Criterion 3: the fridge counting what it keeps —
-    # the day count and the temperature, in that order.
-    assert DAY_COUNT in text and TEMPERATURE in text
-    assert text.index(DAY_COUNT) < text.index(TEMPERATURE)
-    # Criterion 2: resignation before reframe, so the
-    # punchline arrives as the turn, not the setup.
-    assert RESIGNATION in text and PUNCHLINE in text
-    assert text.index(RESIGNATION) < text.index(PUNCHLINE)
-    # Criterion 4: no stock frames — no diet, no door
-    # left open, no generic snack shrug.
+    assert "I work" in text
+    # Criterion 3: the fridge's bookkeeping — it checks dates.
+    assert JOB in text and BOOKKEEPING in text
+    assert text.index(JOB) < text.index(BOOKKEEPING)
+    # Criterion 2: villain first, blame last, so the punchline
+    # is the final turn and nothing follows it.
+    assert VILLAIN in text and text.endswith(BLAME + ".")
+    assert text.index(VILLAIN) < text.index(BLAME)
+    # Criterion 4: none of the saturated families — no museum,
+    # no union, no meeting, no diet, no door-left-open stock.
     lowered = text.lower()
-    for stock in ("diet", "left open", "close the door", "snack"):
+    for stock in ("museum", "union", "meeting", "diet", "left open", "snack", "curating"):
         assert stock not in lowered, stock
-    # Criterion 5: quick enough to land in one breath.
-    assert len(text.split()) <= 26, len(text.split())
-    # Second-pass hardening (added after the first local
-    # run): exactly two beats — the timestamped setup and
-    # the punchline — joined by a single em dash, the
-    # takeout named as the exhibit, and the verb chain
-    # (storing -> curating) kept in order so the job
-    # change reads as one turn, not two jokes.
-    assert text.count(".") == 2 and text.endswith(".")
-    assert text.count("—") == 1
-    assert "takeout" in text and "museum" in text
-    assert text.index("storing") < text.index("curating")
+    # Criterion 5: three short beats, told in one breath.
+    assert text.count(".") == 4 and text.endswith(".")
+    assert len(text.split()) <= 30, len(text.split())
     assert "!" not in text and "?" not in text and ";" not in text
     return text
 
