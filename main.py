@@ -116,6 +116,14 @@ def validate(text):
     # is the final turn and nothing follows it.
     assert VILLAIN in text and text.endswith(BLAME + ".")
     assert text.index(VILLAIN) < text.index(BLAME)
+    # Second-pass hardening (added after the first local run,
+    # which printed the entry cleanly but left the beat order
+    # only implied): the door must be established before the
+    # villain struts through it, and the blame must be the
+    # shortest beat — three words, no trailing explanation.
+    assert text.index("bouncer") < text.index("expired milk")
+    assert len(BLAME.split()) == 3
+    assert text.count("date") == 1
     # Criterion 4: none of the saturated families — no museum,
     # no union, no meeting, no diet, no door-left-open stock.
     lowered = text.lower()
@@ -173,7 +181,12 @@ def main():
     directory = resolve_output_dir()
     path = write_entry_atomically(directory, checked)
     read_back_and_revalidate(path, checked)
-    print(f"wrote {path} ({len(checked)} chars)")
+    # Report the beat count too: four beats (hour, job,
+    # villain, blame) is the shape the adjudication locked,
+    # and a silent drift should show up in the run log,
+    # not only in the score.
+    beats = checked.count(". ")
+    print(f"wrote {path} ({len(checked)} chars, {beats + 1} beats)")
 
 
 if __name__ == "__main__":
