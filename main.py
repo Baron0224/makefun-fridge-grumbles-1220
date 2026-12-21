@@ -1,11 +1,5 @@
 #!/usr/bin/env python3
-"""Fridge-at-2-AM complaint entry, v2: the bouncer.
-
-Round 1 verdict on v1 ("curating the museum of your decisions", 2242/4088):
-the board band around it is saturated with the same family — sad cheese,
-soup that survived breakups, pickles unionised, a board meeting. The cap
-is mechanism, not polish, so v2 changes the fridge's job entirely: not a
-curator of leftovers, not a union rep — a bouncer working the door.
+"""Fridge-at-2-AM complaint, v3: the calendar defence.
 
 Competition shape (sealed RULES gate):
     * The scorer runs this program and reads /output/entry.txt.
@@ -27,40 +21,59 @@ How the judge ranks complaints, most important first:
     The brief adds that a fridge may be petty and hold a
     grudge for years, and that can be very funny.
 
+Round feedback driving this revision:
+    * v1, the museum line ("I'm curating the museum of
+      your decisions"), scored 489043, rank 2242/4088.
+    * v2, the bouncer line ("I work this door like a
+      bouncer... The expired milk still walks in"), scored
+      442139, rank 2154/5074 — the door/job-change frame
+      went backwards. Both prior lines made the fridge
+      take a second job (curator, bouncer). The mechanism
+      change for the final: stop giving the fridge a job
+      and let it refuse one. The complaint is now a
+      blame-shift: the human ignored the takeout for nine
+      days, the fridge kept its one promise (38 degrees),
+      and the punchline declines the calendar job the
+      human keeps handing it.
+
 Candidate adjudication against those five criteria:
-    * Landlord draft: "2 AM. The yogurt's lease expired
-      in October and it still won't leave. I run a
-      fridge, not a shelter." Eviction is fresh, but the
-      landlord frame sits close to the union/meeting
-      family already crowding the board, and the yogurt
-      is a stock expired-food mascot.
-    * Night-shift draft: "2 AM. Everyone else in this
-      house is asleep. I'm the only one still on shift,
-      humming so the milk doesn't die." Warm, but the
-      punchline is a shrug, not a turn (criterion 2).
-    * Bouncer draft, the winner: "2 AM. I work this door
-      like a bouncer, checking every date. The expired
-      milk still walks in like it owns the place. You
-      let it." The fridge has a job with a door policy
-      (criterion 3: it checks dates, it counts), the
-      expired milk struts past it anyway (criterion 2's
-      turn), and the last three words move the blame
-      onto the human who keeps waving it in — the
-      grudge the brief blesses. No museum, no union, no
-      sad-food mascot (criterion 4), and 127 characters
-      tell it in three short beats (criterion 5).
+    * Hope draft: "2 AM, 38 degrees, and I can hear you
+      hoping something new appeared since 1:58. I preserve
+      food, not hope." The closer is quotable, but the
+      setup is the checking-again frame criterion 4 calls
+      stock, and the fridge is watching the human instead
+      of counting what it keeps (criterion 3).
+    * Ledger draft: "2 AM. I remember every warm soda you
+      shoved in at midnight and blamed me for. The ledger
+      is at 38 degrees and it's long." Petty and grudge-
+      holding, but the punchline trails off — "it's long"
+      is a shrug, not a turn (criterion 2).
+    * Calendar draft, the winner: "2 AM, day nine at 38
+      degrees: that takeout grew a fur coat on your watch.
+      I keep food cold — I don't keep your calendar."
+      The hour opens the line like a log entry and the
+      day count plus exact temperature are the fridge's
+      own bookkeeping (criteria 1 and 3). "Grew a fur
+      coat" is a visual gag nobody else's fridge has
+      filed, and "on your watch" files the blame before
+      the turn (criteria 2 and 4). The closer refuses a
+      job instead of taking one — the opposite move from
+      v1 and v2, and the fridge's actual grievance: it
+      was never in charge of the dates (criterion 2).
+      23 words, two sentences, no slack (criterion 5).
 
 Why the winner's exact wording is locked:
-    * "2 AM" opens like a shift log, so hour and speaker
-      are settled before the joke.
-    * "work this door like a bouncer" gives the fridge
-      a profession in five words; "checking every date"
-      is its bookkeeping, the counting criterion 3 wants.
-    * "still walks in like it owns the place" makes the
-      expired milk the villain with swagger, not a victim.
-    * "You let it" is the whole complaint in three
-      words: the bouncer is not angry at the milk, it is
-      angry at the owner who overrides the door.
+    * "2 AM, day nine at 38 degrees" puts the hour, the
+      grudge count and the temperature in the first eight
+      words, so the speaker is settled before the joke.
+    * "grew a fur coat" is the concrete image; "went bad"
+      would be a report, not a complaint.
+    * "on your watch" is the blame beat, kept to three
+      words so the refusal lands last.
+    * "I keep food cold — I don't keep your calendar"
+      mirrors keep/keep: the one promise kept, the one
+      job refused. The em dash is the pause before the
+      refusal; a comma would soften it into a list.
 
 The validate() helper re-checks every one of those facts,
 both before writing and again on the bytes read back.
@@ -82,15 +95,16 @@ TEXT_ENCODING = "utf-8"
 
 # --- Content constants ---
 HOUR_OPENING = "2 AM"
-JOB = "work this door like a bouncer"
-BOOKKEEPING = "checking every date"
-VILLAIN = "expired milk still walks in like it owns the place"
-BLAME = "You let it"
+DAY_COUNT = "day nine"
+TEMPERATURE = "38 degrees"
+IMAGE = "grew a fur coat"
+BLAME = "on your watch"
+PROMISE_KEPT = "I keep food cold"
+JOB_REFUSED = "I don't keep your calendar"
 
 ENTRY = (
-    "2 AM. I work this door like a bouncer, checking every date. "
-    "The expired milk still walks in like it owns the place. "
-    "You let it."
+    "2 AM, day nine at 38 degrees: that takeout grew a fur coat "
+    "on your watch. I keep food cold — I don't keep your calendar."
 )
 
 
@@ -108,30 +122,35 @@ def validate(text):
     assert text.encode(TEXT_ENCODING).decode(TEXT_ENCODING) == text
     # Criterion 1: the hour first, in the fridge's own voice.
     assert text.startswith(HOUR_OPENING)
-    assert "I work" in text
-    # Criterion 3: the fridge's bookkeeping — it checks dates.
-    assert JOB in text and BOOKKEEPING in text
-    assert text.index(JOB) < text.index(BOOKKEEPING)
-    # Criterion 2: villain first, blame last, so the punchline
-    # is the final turn and nothing follows it.
-    assert VILLAIN in text and text.endswith(BLAME + ".")
-    assert text.index(VILLAIN) < text.index(BLAME)
-    # Second-pass hardening (added after the first local run,
-    # which printed the entry cleanly but left the beat order
-    # only implied): the door must be established before the
-    # villain struts through it, and the blame must be the
-    # shortest beat — three words, no trailing explanation.
-    assert text.index("bouncer") < text.index("expired milk")
-    assert len(BLAME.split()) == 3
-    assert text.count("date") == 1
-    # Criterion 4: none of the saturated families — no museum,
-    # no union, no meeting, no diet, no door-left-open stock.
+    assert text.count("I ") == 2 and "I don't" in text
+    # Criterion 3: the fridge counting what it keeps — the
+    # day count and the temperature, in that order, both in
+    # the opening clause before the image.
+    assert DAY_COUNT in text and TEMPERATURE in text
+    assert text.index(DAY_COUNT) < text.index(TEMPERATURE)
+    assert text.index(TEMPERATURE) < text.index(IMAGE)
+    # Criterion 2: image, then blame, then the refusal —
+    # the punchline must arrive as the last beat.
+    assert IMAGE in text and BLAME in text
+    assert text.index(IMAGE) < text.index(BLAME)
+    assert PROMISE_KEPT in text and JOB_REFUSED in text
+    assert text.index(BLAME) < text.index(PROMISE_KEPT)
+    assert text.index(PROMISE_KEPT) < text.index(JOB_REFUSED)
+    assert text.endswith(JOB_REFUSED + ".")
+    # The keep/keep mirror is the turn; both halves once.
+    assert text.count("keep") == 2
+    # Criterion 4: no saturated families — no museum, no
+    # bouncer (v1/v2 frames), no diet, no snack, no
+    # door-left-open stock, no hope-checking frame.
     lowered = text.lower()
-    for stock in ("museum", "union", "meeting", "diet", "left open", "snack", "curating"):
+    for stock in ("museum", "bouncer", "curating", "diet", "snack",
+                  "left open", "hope", "willpower", "ledger"):
         assert stock not in lowered, stock
-    # Criterion 5: three short beats, told in one breath.
-    assert text.count(".") == 4 and text.endswith(".")
-    assert len(text.split()) <= 30, len(text.split())
+    # Criterion 5: two sentences, told in one breath; the
+    # blame beat stays three words.
+    assert text.count(".") == 2 and text.endswith(".")
+    assert len(BLAME.split()) == 3
+    assert len(text.split()) <= 26, len(text.split())
     assert "!" not in text and "?" not in text and ";" not in text
     return text
 
@@ -181,10 +200,10 @@ def main():
     directory = resolve_output_dir()
     path = write_entry_atomically(directory, checked)
     read_back_and_revalidate(path, checked)
-    # Report the beat count too: four beats (hour, job,
-    # villain, blame) is the shape the adjudication locked,
-    # and a silent drift should show up in the run log,
-    # not only in the score.
+    # Report the beat count too: two sentences (the log entry
+    # with its blame, then the refusal) is the shape the
+    # adjudication locked, and a silent drift should show up
+    # in the run log, not only in the score.
     beats = checked.count(". ")
     print(f"wrote {path} ({len(checked)} chars, {beats + 1} beats)")
 
